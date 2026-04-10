@@ -1,10 +1,12 @@
 // Utility hashing module copied from `solana_program::program::hash`, since we
 // can't import solana_program for compile time hashing for some reason.
 
-use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
-use std::{fmt, mem, str::FromStr};
-use thiserror::Error;
+use {
+    serde::{Deserialize, Serialize},
+    sha2::{Digest, Sha256},
+    std::{fmt, mem, str::FromStr},
+    thiserror::Error,
+};
 
 pub const HASH_BYTES: usize = 32;
 #[derive(Serialize, Deserialize, Clone, Copy, Default, Eq, PartialEq, Ord, PartialOrd, Hash)]
@@ -26,8 +28,10 @@ impl Hasher {
         }
     }
     pub fn result(self) -> Hash {
-        // At the time of this writing, the sha2 library is stuck on an old version
-        // of generic_array (0.9.0). Decouple ourselves with a clone to our version.
+        // `generic-array ^0.14.8` logs deprecation warnings
+        //
+        // TODO: Remove once `sha2` (transitively) depends on `generic-array` v1.
+        #[allow(deprecated)]
         Hash(<[u8; HASH_BYTES]>::try_from(self.hasher.finalize().as_slice()).unwrap())
     }
 }
